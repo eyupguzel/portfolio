@@ -4,63 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Projects — Eyüp Sultan Güzel</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <!-- All projects now live on the homepage; keep old links working -->
+  <meta http-equiv="refresh" content="0; url=index.html#projects">
+  <link rel="canonical" href="index.html#projects">
+  <script>location.replace("index.html#projects");</script>
 </head>
 <body>
-  <header class="nav">
-    <div class="container nav__inner">
-      <a href="index.html" class="nav__logo">Eyüp Sultan Güzel</a>
-      <nav class="nav__links" aria-label="Primary">
-        <a href="projects.html">Projects</a>
-        <a href="index.html#about">About</a>
-        <a href="resume.pdf" target="_blank" rel="noopener">Resume</a>
-        <a href="index.html#contact">Contact</a>
-        <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>
-        </button>
-      </nav>
-    </div>
-  </header>
-
-  <main>
-    <section class="container page-head">
-      <p class="eyebrow">Work</p>
-      <h1 class="project__title">All Projects</h1>
-      <p class="hero__lead">Games, prototypes and tools I've built — click any project for a full breakdown.</p>
-    </section>
-    <section class="container section" style="padding-top:0">
-      <div class="filters" id="filters"></div>
-      <div class="project-grid" id="projectGrid"></div>
-    </section>
-  </main>
-
-  <footer class="footer container">
-    <span>© <span id="year"></span> Eyüp Sultan Güzel</span>
-    <span class="mono">Istanbul, Türkiye</span>
-  </footer>
-
-  <script src="js/projects.js"></script>
-  <script src="js/common.js"></script>
-  <script>
-    (function () {
-      const grid = document.getElementById("projectGrid");
-      const bar = document.getElementById("filters");
-      const all = window.PROJECTS;
-      const tags = ["All", ...new Set(all.flatMap((p) => p.tags))];
-      bar.innerHTML = tags.map((t, n) =>
-        `<button type="button" class="filter${n === 0 ? " is-active" : ""}" data-tag="${Site.esc(t)}">${Site.esc(t)}</button>`).join("");
-      bar.addEventListener("click", (e) => {
-        const b = e.target.closest(".filter");
-        if (!b) return;
-        bar.querySelectorAll(".filter").forEach((x) => x.classList.toggle("is-active", x === b));
-        const t = b.dataset.tag;
-        Site.renderCards(grid, t === "All" ? all : all.filter((p) => p.tags.includes(t)));
-      });
-      Site.renderCards(grid, all);
-    })();
-  </script>
+  <p><a href="index.html#projects">Projects</a></p>
 </body>
 </html>
