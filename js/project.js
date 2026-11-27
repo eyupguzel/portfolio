@@ -12,7 +12,7 @@
       <section class="container notfound">
         <h1>Project not found</h1>
         <p>That project doesn't exist (yet).</p>
-        <a class="btn btn--primary" href="projects.html">See all projects</a>
+        <a class="btn btn--primary" href="index.html#projects">Back to projects</a>
       </section>`;
     return;
   }
@@ -50,9 +50,12 @@
     if (d.heroVideos && d.heroVideos.length)
       return `<div class="placeholder hero-shots hero-videos" style="--accent:${esc(p.accent)}">
         ${d.heroVideos.map((v, n) => `
-          <button type="button" class="hero-video" data-index="${n}" aria-label="Play gameplay video ${n + 1} with sound">
+          <button type="button" class="hero-video" data-index="${n}" aria-pressed="false" aria-label="Pause gameplay video ${n + 1}">
             <video class="clip" src="${esc(v.src)}" muted loop playsinline preload="metadata"></video>
-            <span class="hero-video__sound mono">🔊 Tap for sound</span>
+            <span class="hero-video__icon" aria-hidden="true">
+              <svg class="hero-video__pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+              <svg class="hero-video__play" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>
+            </span>
           </button>`).join("")}
         <template id="heroFallback">${d.heroShots ? shots() : ""}</template></div>`;
     if (d.heroShots && d.heroShots.length) return shots();
@@ -209,15 +212,141 @@
   R.credits = (cs) => `<ul class="credits">${cs.map((c) =>
     `<li>${esc(c.label)}: ${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a>` : esc(c.name)}</li>`).join("")}</ul>`;
 
+  // ---------- Fighters: pixel sprite sheets played frame by frame ----------
+  // sprite = { w, h, top } frame size in px and how many empty px to crop from the top.
+  // Every stage is the same width, so each sprite gets its own scale.
+  const STAGE_W = 288;
+  const sheetStyle = (sp, sheet) =>
+    `--w:${sp.w};--h:${sp.h};--top:${sp.top || 0};--s:${STAGE_W / sp.w};--frames:${sheet.frames};background-image:url('${esc(sheet.src)}')`;
+
+  const fighterHTML = (f) => `
+    <article class="fighter${f.tag === "Boss" ? " fighter--boss" : ""}${f.moves ? " fighter--player" : ""}"
+      data-fighter="${esc(JSON.stringify({ sprite: f.sprite, idle: f.idle, moves: f.moves || null, pattern: f.pattern || null }))}">
+      <div class="fighter__stage"><div class="sprite" role="img" aria-label="${esc(f.name)} animation" style="${sheetStyle(f.sprite, f.idle)}"></div></div>
+      <div class="fighter__body">
+        <div class="fighter__head"><h3>${esc(f.name)}</h3><span class="badge mono">${esc(f.tag)}</span></div>
+        <p>${esc(f.desc || "")}</p>
+        ${f.moves ? `
+          <div class="fighter__moves" role="group" aria-label="Moves">${f.moves.map((m, n) =>
+            `<button type="button" class="fighter__move mono" data-move="${n}" aria-pressed="false">${esc(m.label)}</button>`).join("")}</div>
+          <p class="fighter__desc" aria-live="polite">Pick a move to watch it.</p>` : ""}
+      </div>
+    </article>`;
+
+  R.combat = (c) => `${c.intro ? `<p>${esc(c.intro)}</p>` : ""}<div class="fighters fighters--solo">${fighterHTML(c.hero)}</div>`;
+
+  R.enemies = (e) => `${e.intro ? `<p>${esc(e.intro)}</p>` : ""}
+    <div class="fighters">${e.items.map(fighterHTML).join("")}</div>
+    ${e.others && e.others.length ? `
+      <h3 class="subhead">Also in the fight</h3>
+      <div class="roster">${e.others.map((o) => `
+        <div class="roster__item">
+          <div class="fighter__head"><h4>${esc(o.name)}</h4><span class="badge mono">${esc(o.tag)}</span></div>
+          <p>${esc(o.desc)}</p>
+        </div>`).join("")}</div>` : ""}`;
+
+  // ---------- Farm and trees (Whispering Valley): small playable versions of the game's systems ----------
+  // A pixel sprite strip: frames of fw×fh drawn at `px` screen pixels per art pixel
+  const pxStyle = (sheet, fw, fh, px) =>
+    `--fw:${fw};--fh:${fh};--px:${px}px;--frames:${sheet.frames};background-image:url('${esc(sheet.src)}')`;
+
+  // Crop growth: one plot, each crop grows stage by stage (one per watered day) and is harvested.
+  // The strip's last frame is the harvested produce.
+  const cropStrip = (c, px) =>
+    `background-image:url('${esc(c.src)}');--frames:${c.frames};--cpx:${px}px`;
+  R.crops = (g) => `${g.intro ? `<p>${esc(g.intro)}</p>` : ""}
+    <div class="cropx" data-crops="${esc(JSON.stringify(g))}">
+      <div class="cropx__scene">
+        <span class="cropx__season badge mono"></span>
+        <div class="cropx__plot">
+          <div class="cropx__soil" style="background-image:url('${esc(g.soil)}')"></div>
+          <div class="cropx__crop" style="${cropStrip(g.items[0], 6)}"></div>
+          <div class="cropx__produce" style="${cropStrip(g.items[0], 4)}"></div>
+        </div>
+      </div>
+      <div class="cropx__panel">
+        <div class="fighter__head"><h3 class="cropx__name"></h3><span class="cropx__day mono"></span></div>
+        <ol class="cropx__timeline" aria-hidden="true"></ol>
+        <p class="farm__log cropx__log"></p>
+        <dl class="farm__state mono">
+          <div><dt>Stage</dt><dd class="cropx__s-stage"></dd></div>
+          <div><dt>Soil</dt><dd class="cropx__s-soil"></dd></div>
+          <div><dt>Harvestable</dt><dd class="cropx__s-harvest"></dd></div>
+        </dl>
+        <ul class="cropx__picker" aria-label="Crops in this demo">${g.items.map((c, n) =>
+          `<li data-i="${n}" title="${esc(c.name)}"><span style="${cropStrip(c, 2)};--frame:${c.produce}"></span></li>`).join("")}</ul>
+      </div>
+    </div>`;
+
+  // A* pathfinding demo (Deck Builder): the board is built by the script below
+  R.pathfinding = (a) => `${a.intro ? `<p>${esc(a.intro)}</p>` : ""}
+    <div class="astar" data-astar="${esc(JSON.stringify(a))}">
+      <div class="astar__board" style="--cols:${a.cols};--rows:${a.rows}" aria-hidden="true">
+        <div class="astar__cells"></div>
+        <img class="astar__tower" src="${esc(a.tower)}" alt="">
+        <img class="astar__unit" alt="">
+        <span class="astar__enemy"></span>
+      </div>
+      <div class="astar__panel">
+        <p class="farm__log astar__log">Searching for a route to the tower…</p>
+        <dl class="farm__state mono">
+          <div><dt>Cells explored</dt><dd class="astar__s-explored">0</dd></div>
+          <div><dt>Route length</dt><dd class="astar__s-length">–</dd></div>
+          <div><dt>Re-plans</dt><dd class="astar__s-replans">0</dd></div>
+        </dl>
+        <ul class="astar__legend mono">
+          <li><i class="is-open"></i>To explore</li><li><i class="is-closed"></i>Explored</li><li><i class="is-path"></i>Route</li><li><i class="is-rock"></i>Blocked</li>
+        </ul>
+      </div>
+    </div>`;
+
+  // How the systems work: for each system, what the player sees, the steps under the hood, and the parts involved
+  R.systems = (s) => `${s.intro ? `<p>${esc(s.intro)}</p>` : ""}
+    <div class="systems">${s.items.map((it, n) => `
+      <details class="system"${n === 0 ? " open" : ""}>
+        <summary>
+          <span class="system__num mono">${String(n + 1).padStart(2, "0")}</span>
+          <span class="system__title"><strong>${esc(it.title)}</strong><span>${esc(it.sees)}</span></span>
+        </summary>
+        <div class="system__body">
+          <ol class="system__how">${it.how.map((h) => `<li>${esc(h)}</li>`).join("")}</ol>
+          ${it.why ? `<p class="system__why"><span class="label mono label--accent">Why it matters</span>${esc(it.why)}</p>` : ""}
+          ${it.parts ? `<p class="system__parts-label mono">In the code</p><ul class="system__parts mono">${it.parts.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}
+        </div>
+      </details>`).join("")}</div>`;
+
+  R.trees = (t) => `${t.intro ? `<p>${esc(t.intro)}</p>` : ""}
+    <div class="farm trees" data-trees="${esc(JSON.stringify(t))}">
+      <div class="farm__scene trees__scene">
+        <div class="farm__ground">
+          <div class="px trees__farmer" style="${pxStyle(t.axe, 32, 32, 4)};--frame:0"></div>
+          <div class="trees__tree" style="background-image:url('${esc(t.src)}')"></div>
+        </div>
+      </div>
+      <div class="farm__panel">        <p class="farm__log">A birch seedling.</p>
+        <dl class="farm__state mono">
+          <div><dt>Stage</dt><dd class="trees__s-stage">Seedling</dd></div>
+          <div><dt>Season</dt><dd class="trees__s-season">Summer</dd></div>
+          <div><dt>Chops</dt><dd class="trees__s-chops">0 / 5</dd></div>
+        </dl>
+      </div>
+    </div>`;
+
   // Order of sections on the page: [data key, menu title]
   const ORDER = [
     ["glance", "At a Glance"],
     ["overview", "Overview"],
     ["contributions", "My Contributions"],
+    ["combat", "Combat"],
+    ["enemies", "Enemies & AI"],
+    ["pathfinding", "A* Pathfinding"],
+    ["crops", "Crop Growth"],
+    ["trees", "Trees & Seasons"],
     ["obstacles", "Obstacles"],
     ["progression", "100-Level Journey"],
     ["difficulty", "Adaptive Difficulty"],
     ["highlights", "More Highlights"],
+    ["systems", "How the Systems Work"],
     ["metrics", "Market Test"],
     ["milestones", "Two Months, Step by Step"],
     ["gallery", "Gallery"],
@@ -244,11 +373,142 @@
   const prev = list[(i - 1 + list.length) % list.length];
   const next = list[(i + 1) % list.length];
 
+  // ---------- Decorative header art: the homepage cat, posed per project ----------
+  // Pixel rows → SVG rects. o = fur, c = closed eye, e = open eye, y = yarn, l = yarn strand
+  const PIX_CLASS = { o: "cat__fur", c: "cat__shut", e: "cat__eye", y: "cat__yarn", l: "cat__strand" };
+  const pixels = (rows, dy = 0) => rows.flatMap((row, y) => [...row].map((c, x) => c === "." ? "" :
+    `<rect x="${x}" y="${y + dy}" width="1.02" height="1.02" class="${PIX_CLASS[c]}"/>`)).join("");
+
+  // A yarn ball hanging by a thread from the last letter, swinging like a pendulum
+  function yarnHTML() {
+    const YARN = [".yyyy.", "ylyyly", "yylyyy", "yyylyy", "ylyyly", ".yyyy."];
+    return `<span class="hang__yarn" aria-hidden="true"><span class="hang__thread"></span><svg viewBox="0 0 6 6" shape-rendering="crispEdges">${pixels(YARN)}</svg></span>`;
+  }
+
+  // The same silhouette cat as the homepage, sitting and facing left, swatting at the yarn
+  function sitHTML() {
+    const BODY = [                // 13×11, facing left
+      "..o..o.......",
+      "..oooo.......",
+      ".oeooo.......",
+      ".ooooo.......",
+      "..oooo.......",
+      "..ooooo......",
+      "..oooooo.....",
+      "..ooooooo...o",           // tail curls up behind
+      "..oooooooo..o",
+      "..ooooooooo.o",
+      "....ooooooooo"
+    ];
+    const PAW_DOWN = [".", ".", ".", ".", ".", ".", ".", ".", ".", ".", "..oo"];   // front paws on the floor
+    const PAW_UP = [".", ".", ".", ".", "o", ".o"];                                // one paw reaching out
+    return `<span class="cat-sit" aria-hidden="true"><svg viewBox="0 0 13 11" shape-rendering="crispEdges">
+      ${pixels(BODY)}<g class="cat-sit__down">${pixels(PAW_DOWN)}</g><g class="cat-sit__up">${pixels(PAW_UP)}</g>
+    </svg></span>`;
+  }
+
+  // Asleep on top of one letter of the title
+  function catHTML() {
+    const CAT = [                 // 16×9 pixel cat curled up asleep, tail hanging over the edge
+      "...........o..o.",
+      "..........oooooo",
+      "...oooooooooccoo",
+      "..oooooooooooooo",
+      ".ooooooooooooooo",
+      ".oooooooooooooo.",
+      ".o..............",
+      ".o..............",
+      "..o............."
+    ];
+    return `<span class="nap" aria-hidden="true"><span class="nap__z">z</span><span class="nap__z">z</span><span class="nap__z">z</span><svg viewBox="0 0 16 9" shape-rendering="crispEdges">${pixels(CAT)}</svg></span>`;
+  }
+
+  // details.nap = { on: "C" }  → cat sleeps on that part of the title
+  // After the title: the Demon Samurai stands breathing, the cat faces it with its back arched in fright.
+  // Everything stands on a strip of the game's orange ground. The demon sprite is cropped to a window
+  // (cx, cy, cw, ch) of each frame so only the character shows.
+  const DEMON = { src: "assets/katana/demon-idle.png", fw: 128, fh: 108, frames: 6, cx: 36, cy: 34, cw: 62, ch: 62 };
+  const demonStyle = (s) =>
+    `--fw:${s.fw};--fh:${s.fh};--cx:${s.cx};--cy:${s.cy};--cw:${s.cw};--ch:${s.ch};--frames:${s.frames};background-image:url('${esc(s.src)}')`;
+  function duelHTML() {
+    // The homepage cat standing on all fours, facing right towards the demon:
+    // ears lowered and tail hanging down instead of raised
+    const CAT = [                 // 16×9
+      "..........o...o.",
+      "..........ooooo.",
+      "..........oeoeo.",
+      "....ooooooooooo.",
+      "..ooooooooooooo.",
+      "..ooooooooooooo.",
+      "oo.ooooooooooo..",
+      "...oo.....oo....",
+      "...oo.....oo...."
+    ];
+    return `<span class="duel" aria-hidden="true">
+      <span class="duel__cat"><svg viewBox="0 0 16 9" shape-rendering="crispEdges">${pixels(CAT)}</svg></span>
+      <span class="duel__spr duel__demon" style="${demonStyle(DEMON)}"></span>
+    </span>`;
+  }
+
+  // After the title: the cat keeps watch on a fence post as a scarecrow. A crow flies in, pecks at the
+  // strawberry plant, the cat swats at it and the crow flies off. Fence, plant and crow are the game's sprites.
+  function scarecrowHTML() {
+    const BODY = [                // the site's sitting cat, facing right towards the plant
+      "..o..o.......",
+      "..oooo.......",
+      ".oeooo.......",
+      ".ooooo.......",
+      "..oooo.......",
+      "..ooooo......",
+      "..oooooo.....",
+      "..ooooooo...o",
+      "..oooooooo..o",
+      "..ooooooooo.o",
+      "....ooooooooo"
+    ];
+    const flip = (rows) => rows.map((r) => [...r.padEnd(13, ".")].reverse().join(""));
+    const PAW_DOWN = [".", ".", ".", ".", ".", ".", ".", ".", ".", ".", "..oo"];
+    const PAW_UP = [".", ".", ".", "o", ".o"];
+    return `<span class="farmcat" aria-hidden="true">
+      <span class="farmcat__fence"></span>
+      <span class="farmcat__plant"></span>
+      <span class="farmcat__cat"><svg viewBox="0 0 13 11" shape-rendering="crispEdges">${pixels(flip(BODY))}<g class="farmcat__down">${pixels(flip(PAW_DOWN))}</g><g class="farmcat__up">${pixels(flip(PAW_UP))}</g></svg></span>
+      <span class="farmcat__crow"><i class="farmcat__fly"></i><i class="farmcat__peck"></i></span>
+    </span>`;
+  }
+
+  // details.scarecrow = true   → the cat on a fence post guarding a strawberry plant from a crow
+  // details.duel = true        → Demon Samurai after the title, a frightened cat facing it, all on the game's ground
+  // details.play = true        → yarn hangs from the last letter, a cat sits beside it and swats it
+  function titleHTML(title, d) {
+    if (d.scarecrow) {
+      const cut = title.lastIndexOf(" ") + 1;
+      return `${esc(title.slice(0, cut))}<span class="nowrap">${esc(title.slice(cut))}${scarecrowHTML()}</span>`;
+    }
+    if (d.duel) {
+      const cut = title.lastIndexOf(" ") + 1;
+      return `${esc(title.slice(0, cut))}<span class="nowrap">${esc(title.slice(cut))}${duelHTML()}</span>` +
+        `<span class="ground" aria-hidden="true"><i></i><i></i><i></i></span>`;
+    }
+    const at = d.nap ? title.indexOf(d.nap.on) : -1;
+    if (at >= 0) {
+      const end = at + d.nap.on.length;
+      return `${esc(title.slice(0, at))}<span class="nap-on">${esc(title.slice(at, end))}${catHTML()}</span>${esc(title.slice(end))}`;
+    }
+    if (d.play) {
+      // keep the last word, the yarn and the cat together when the title wraps
+      const cut = title.lastIndexOf(" ") + 1, last = title.length - 1;
+      return `${esc(title.slice(0, cut))}<span class="nowrap">${esc(title.slice(cut, last))}` +
+        `<span class="hang">${esc(title[last])}${yarnHTML()}</span>${sitHTML()}</span>`;
+    }
+    return esc(title);
+  }
+
   el.innerHTML = `
     <section class="container project__head">
-      <a href="projects.html" class="back mono">← All projects</a>
+      <a href="index.html#projects" class="back mono">← Projects</a>
       <p class="eyebrow">${esc(p.role)} · ${esc(p.year)}</p>
-      <h1 class="project__title">${esc(p.title)}</h1>
+      <h1 class="project__title">${titleHTML(p.title, d)}</h1>
       <p class="hero__lead">${esc(p.summary)}</p>
       <ul class="tags tags--lg">${p.tags.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
       ${links ? `<div class="hero__actions project__links">${links}</div>` : ""}
@@ -302,18 +562,348 @@
         btn.remove();
         if (!heroVideos.querySelector(".hero-video")) swapToFallback();
       });
-      // Open in the lightbox with sound and controls
+      // Click toggles pause; a paused video is dimmed and stays paused while scrolling
       btn.addEventListener("click", () => {
-        lbContent.innerHTML = `<div class="lightbox__media lightbox__media--video">
-          <video src="${esc(v.getAttribute("src"))}" controls autoplay playsinline></video></div>`;
-        lb.hidden = false;
-        document.body.style.overflow = "hidden";
+        const pause = !v.paused;
+        v.dataset.userPaused = pause ? "1" : "";
+        if (pause) v.pause(); else v.play().catch(() => {});
+        btn.classList.toggle("is-paused", pause);
+        // On resume, flash a play symbol that fades away
+        btn.classList.remove("is-resumed");
+        if (!pause) { void btn.offsetWidth; btn.classList.add("is-resumed"); }
+        btn.setAttribute("aria-pressed", String(pause));
       });
     });
   }
 
   // Looping clips in highlights / gallery play while visible
   Site.autoplayClips(el);
+
+  // Play a pixel strip once (or loop it) on an element styled with pxStyle; resolves when it ends
+  const FARM_FPS = 10;
+  function pxPlay(elm, sheet, fw, fh, px, loop) {
+    return new Promise((done) => {
+      elm.style.cssText = pxStyle(sheet, fw, fh, px) + `;--dur:${(sheet.frames / FARM_FPS).toFixed(2)}s;--iter:${loop ? "infinite" : 1}`;
+      elm.style.animation = "none"; void elm.offsetWidth; elm.style.animation = "";
+      if (loop) return done();
+      let t;
+      const end = () => { clearTimeout(t); elm.removeEventListener("animationend", end); done(); };
+      elm.addEventListener("animationend", end);
+      t = setTimeout(end, (sheet.frames / FARM_FPS) * 1000 + 250);
+    });
+  }
+
+  // Wait helpers for the self-playing demos: they only advance while on screen
+  const sleepMs = (ms) => new Promise((r) => setTimeout(r, ms));
+  function onScreen(box) {
+    let visible = false, wake = null;
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && wake) { const w = wake; wake = null; w(); }
+    }, { threshold: 0.25 }).observe(box);
+    // Resolves once the demo is visible again (and the tab is in front)
+    return async () => {
+      while (!visible || document.hidden) {
+        if (!visible) await new Promise((r) => (wake = r));
+        else await sleepMs(500);
+      }
+    };
+  }
+
+  // A* demo (Deck Builder): the same rules as the game's Pathfinding.FindPath — four directions,
+  // a step costs 1, Manhattan distance as the guess, and the open cell with the lowest F goes next.
+  (function astar() {
+    const box = el.querySelector("[data-astar]");
+    if (!box) return;
+    const a = JSON.parse(box.dataset.astar);
+    const C = a.cols, R = a.rows;
+    const $ = (s) => box.querySelector(s);
+    const grid = $(".astar__cells"), enemy = $(".astar__enemy"), unit = $(".astar__unit"), tower = $(".astar__tower"), log = $(".astar__log");
+    const key = (x, y) => `${x},${y}`;
+    const rocks = new Set(a.rocks.map(([x, y]) => key(x, y)));
+    grid.innerHTML = Array.from({ length: C * R }, (_, i) =>
+      `<i class="${rocks.has(key(i % C, Math.floor(i / C))) ? "is-rock" : ""}"></i>`).join("");
+    const cell = (x, y) => grid.children[y * C + x];
+    const at = (elm, x, y) => { elm.style.left = `${((x + 0.5) / C) * 100}%`; elm.style.top = `${((y + 0.5) / R) * 100}%`; };
+    at(tower, a.goal[0], a.goal[1]);
+    const ready = onScreen(box);
+    const wait = async (ms) => { await ready(); await sleepMs(ms); };
+    const stat = (s, v) => ($(`.astar__s-${s}`).textContent = v);
+
+    // The search itself; yields after every expanded cell so it can be drawn
+    function* search(sx, sy, gx, gy, blocked) {
+      const open = [{ x: sx, y: sy, g: 0, h: Math.abs(gx - sx) + Math.abs(gy - sy), p: null }];
+      const closed = new Set();
+      while (open.length) {
+        open.sort((m, n) => (m.g + m.h) - (n.g + n.h));
+        const cur = open.shift();
+        if (cur.x === gx && cur.y === gy) {
+          const path = [];
+          for (let n = cur; n; n = n.p) path.unshift([n.x, n.y]);
+          return path;
+        }
+        closed.add(key(cur.x, cur.y));
+        for (const [dx, dy] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) {
+          const x = cur.x + dx, y = cur.y + dy;
+          if (x < 0 || y < 0 || x >= C || y >= R) continue;
+          if (blocked.has(key(x, y)) || closed.has(key(x, y))) continue;
+          const g = cur.g + 1, ex = open.find((n) => n.x === x && n.y === y);
+          if (!ex) open.push({ x, y, g, h: Math.abs(gx - x) + Math.abs(gy - y), p: cur });
+          else if (g < ex.g) { ex.g = g; ex.p = cur; }
+        }
+        yield { cur, open };
+      }
+      return null;
+    }
+    const solve = (sx, sy, blocked) => { const it = search(sx, sy, a.goal[0], a.goal[1], blocked); let r; do r = it.next(); while (!r.done); return r.value; };
+    const clearMarks = () => [...grid.children].forEach((c) => c.classList.remove("is-open", "is-closed", "is-path"));
+
+    // Draw the search step by step, then the route
+    async function run(sx, sy, blocked) {
+      clearMarks();
+      const it = search(sx, sy, a.goal[0], a.goal[1], blocked);
+      let r, explored = 0;
+      while (!(r = it.next()).done) {
+        const { cur, open } = r.value;
+        cell(cur.x, cur.y).classList.replace("is-open", "is-closed") || cell(cur.x, cur.y).classList.add("is-closed");
+        open.forEach((n) => { const c = cell(n.x, n.y); if (!c.classList.contains("is-closed")) c.classList.add("is-open"); });
+        stat("explored", ++explored);
+        await wait(32);
+      }
+      const path = r.value;
+      for (const [x, y] of path) { cell(x, y).classList.add("is-path"); await wait(22); }
+      stat("length", path.length - 1);
+      return path;
+    }
+    async function walk(path, from, to) {
+      for (let i = from; i <= to; i++) { at(enemy, path[i][0], path[i][1]); await wait(230); }
+    }
+
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const p = solve(a.start[0], a.start[1], rocks);
+      p.forEach(([x, y]) => cell(x, y).classList.add("is-path"));
+      at(enemy, a.start[0], a.start[1]); stat("length", p.length - 1);
+      log.textContent = "The shortest route from the enemy to the tower.";
+      return;
+    }
+
+    (async () => {
+      let replans = 0;
+      for (let round = 0; ; round++) {
+        // New round: only the terrain is blocked
+        const blocked = new Set(rocks);
+        [...grid.children].forEach((c) => c.classList.remove("is-unit"));
+        unit.classList.remove("is-on"); tower.classList.remove("is-hit");
+        enemy.classList.add("no-anim"); at(enemy, a.start[0], a.start[1]); void enemy.offsetWidth; enemy.classList.remove("no-anim");
+        log.textContent = "An enemy spawns and searches for the shortest route to the tower.";
+        stat("length", "–");
+        await wait(900);
+        const first = await run(a.start[0], a.start[1], blocked);
+        log.textContent = `Found it: ${first.length - 1} steps. The enemy starts walking.`;
+        const stop = Math.max(2, Math.floor(first.length * 0.3));
+        await walk(first, 0, stop);
+
+        // A troop card is dropped across the route a few cells ahead
+        const [ax, ay] = first[stop + 2], [bx, by] = first[stop + 3];
+        const across = ax === bx ? [[bx - 1, by], [bx, by], [bx + 1, by]] : [[bx, by - 1], [bx, by], [bx, by + 1]];
+        let wall = across.filter(([x, y]) => x >= 0 && y >= 0 && x < C && y < R && !rocks.has(key(x, y)) && !(x === a.goal[0] && y === a.goal[1]));
+        if (!solve(first[stop][0], first[stop][1], new Set([...blocked, ...wall.map(([x, y]) => key(x, y))]))) wall = [[bx, by]];
+        wall.forEach(([x, y]) => { blocked.add(key(x, y)); cell(x, y).classList.add("is-unit"); });
+        unit.src = a.units[round % a.units.length];
+        at(unit, bx, by); unit.classList.add("is-on");
+        stat("replans", ++replans);
+        log.textContent = "A troop is played in the way. The board changed, so the enemy plans a new route.";
+        await wait(1100);
+
+        const second = await run(first[stop][0], first[stop][1], blocked);
+        log.textContent = `New route: ${second.length - 1} steps around the troop.`;
+        await walk(second, 1, second.length - 2);        // stops one cell short: in attack range
+        tower.classList.add("is-hit");
+        log.textContent = "In range of the tower. Attack!";
+        await wait(2200);
+      }
+    })();
+  })();
+
+  // Crop growth: plays itself. In the game a crop moves one stage forward on each new day it was
+  // watered (SoilService), and its last stage is the harvestable one (CropStageData.isHarvestable).
+  (function crops() {
+    const box = el.querySelector("[data-crops]");
+    if (!box) return;
+    const g = JSON.parse(box.dataset.crops);
+    const $ = (s) => box.querySelector(s);
+    const crop = $(".cropx__crop"), produce = $(".cropx__produce"), log = $(".cropx__log"), line = $(".cropx__timeline");
+    const ready = onScreen(box);
+    const step = async (ms) => { await ready(); await sleepMs(ms); };
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let curCrop = g.items[0];
+    const show = (i) => {
+      const c = (curCrop = g.items[i]), n = c.stages.length;             // stage frames come from the data (some sheets have blank cells)
+      crop.style.cssText = cropStrip(c, 6) + ";--frame:0";
+      produce.style.cssText = cropStrip(c, 4) + `;--frame:${c.produce}`;
+      $(".cropx__name").textContent = c.name;
+      $(".cropx__season").textContent = `Grows in ${c.season}`;
+      line.innerHTML = Array.from({ length: n }, (_, s) =>
+        `<li><span style="${cropStrip(c, 2)};--frame:${c.stages[s]}"></span><em class="mono">${s + 1}</em></li>`).join("");
+      box.querySelectorAll(".cropx__picker li").forEach((li) => li.classList.toggle("is-on", +li.dataset.i === i));
+      return n;
+    };
+    const set = (stage, n, wet, msg) => {
+      crop.style.setProperty("--frame", curCrop.stages[stage]);
+      box.classList.toggle("is-wet", wet);
+      line.querySelectorAll("li").forEach((li, k) => { li.classList.toggle("is-done", k < stage); li.classList.toggle("is-now", k === stage); });
+      $(".cropx__s-stage").textContent = `${stage + 1} / ${n}`;
+      $(".cropx__s-soil").textContent = wet ? "Watered" : "Dry";
+      $(".cropx__s-harvest").textContent = stage === n - 1 ? "Yes" : "No";
+      if (msg) log.textContent = msg;
+    };
+
+    if (still) { const n = show(0); set(n - 1, n, false, "Ripe and ready to harvest."); return; }
+
+    (async () => {
+      for (let i = 0; ; i = (i + 1) % g.items.length) {
+        const c = g.items[i], n = show(i);
+        box.classList.remove("is-harvest");
+        crop.style.visibility = "";
+        set(0, n, false, `${c.name} seeds planted: ${n} stages from seed to harvest.`);
+        for (let s = 0; s < n - 1; s++) {
+          await step(800);
+          set(s, n, true, "Watered.");
+          await step(900);
+          set(s + 1, n, false, s + 1 === n - 1
+            ? "Ripe. The last stage is the harvestable one."
+            : `Next day: stage ${s + 2}. The soil has dried out again.`);
+        }
+        await step(1100);
+        box.classList.add("is-harvest");
+        crop.style.visibility = "hidden";
+        log.textContent = `Harvested: ${c.name.toLowerCase()}.`;
+        await step(1600);
+      }
+    })();
+  })();
+
+  // Trees: grow through their stages, show each season, then come down after five chops (BaseTree)
+  (function trees() {
+    const box = el.querySelector("[data-trees]");
+    if (!box || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = JSON.parse(box.dataset.trees);
+    const $ = (s) => box.querySelector(s);
+    const tree = $(".trees__tree"), farmer = $(".trees__farmer"), log = $(".farm__log");
+    const seasons = Object.keys(t.stages.find((s) => s.seasons).seasons);
+    const STUMP = t.stages.length - 1, BIG = STUMP - 1;
+    const st = { stage: 0, season: 0, chops: 0 };
+    const ready = onScreen(box);
+    const step = async (ms) => { await ready(); await sleepMs(ms); };
+
+    const render = (msg) => {
+      const s = t.stages[st.stage];
+      tree.style.setProperty("--frame", s.seasons ? s.seasons[seasons[st.season]] : s.frame);
+      $(".trees__s-stage").textContent = s.name;
+      $(".trees__s-season").textContent = seasons[st.season];
+      $(".trees__s-chops").textContent = `${st.chops} / 5`;
+      if (msg) log.textContent = msg;
+    };
+
+    (async () => {
+      farmer.style.animation = "none";
+      render("A birch seedling.");
+      for (;;) {
+        for (st.stage = 0; st.stage < BIG; ) { await step(1500); st.stage++; render(t.stages[st.stage].grew); }
+        for (let n = 1; n < seasons.length; n++) {
+          await step(1800);
+          st.season = (st.season + 1) % seasons.length;
+          render({ Fall: "Fall turns the leaves red.", Winter: "Winter covers the branches in snow." }[seasons[st.season]] || `${seasons[st.season]} arrives.`);
+        }
+        await step(1600);
+        for (st.chops = 0; st.chops < 5; ) {
+          tree.classList.remove("is-hit"); void tree.offsetWidth; tree.classList.add("is-hit");
+          await pxPlay(farmer, t.axe, 32, 32, 4);
+          farmer.style.animation = "none";
+          st.chops++;
+          render(st.chops < 5 ? `Chop ${st.chops} of 5.` : "");
+          await ready();
+        }
+        st.stage = STUMP; render("Timber! Five chops and it's down to a stump.");
+        await step(2200);
+        st.stage = 0; st.chops = 0; st.season = 0; render("A new seedling takes its place.");
+      }
+    })();
+  })();
+
+  // Fighters: the player plays a move when its button is pressed; enemies loop their attack pattern while on screen
+  (function fighters() {
+    const cards = el.querySelectorAll(".fighter");
+    if (!cards.length) return;
+    const FPS = 12;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    cards.forEach((card) => {
+      const f = JSON.parse(card.dataset.fighter);
+      const spr = card.querySelector(".sprite");
+      const stage = card.querySelector(".fighter__stage");
+      let run = 0, visible = false, wake = null;
+
+      const show = (sheet, loops) => {
+        spr.style.cssText = sheetStyle(f.sprite, sheet) + `;--dur:${(sheet.frames / FPS).toFixed(3)}s;--iter:${loops || "infinite"}`;
+        spr.style.animation = "none"; void spr.offsetWidth; spr.style.animation = "";
+      };
+      const idle = () => show(f.idle);
+      // Play one sheet `loops` times; resolves when it ends (timer fallback for background tabs)
+      const play = (sheet, loops = 1) => new Promise((done) => {
+        show(sheet, loops);
+        let t;
+        const end = () => { clearTimeout(t); spr.removeEventListener("animationend", end); done(); };
+        spr.addEventListener("animationend", end);
+        t = setTimeout(end, (sheet.frames / FPS) * 1000 * loops + 250);
+      });
+      const shoot = (s) => {
+        const sc = STAGE_W / f.sprite.w;
+        const a = document.createElement("img");
+        a.className = "fighter__shot"; a.src = s.src; a.alt = "";
+        // s.x / s.y are in sprite-frame pixels; the sprite is centred in the stage
+        a.style.cssText = `left:${spr.offsetLeft + s.x * sc}px;top:${spr.offsetTop + (s.y - (f.sprite.top || 0)) * sc - 16 * sc / 2}px;width:${32 * sc / 2}px`;
+        stage.appendChild(a);
+        setTimeout(() => a.remove(), 900);
+      };
+
+      if (still) return;
+
+      // Player: buttons
+      if (f.moves) {
+        const desc = card.querySelector(".fighter__desc");
+        const btns = card.querySelectorAll(".fighter__move");
+        btns.forEach((b) => b.addEventListener("click", async () => {
+          const m = f.moves[+b.dataset.move];
+          const id = ++run;
+          btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+          desc.textContent = m.desc;
+          for (const sheet of m.chain) { await play(sheet); if (id !== run) return; }
+          idle();
+          b.setAttribute("aria-pressed", "false");
+        }));
+      }
+
+      // Enemies: loop their pattern while visible
+      if (f.pattern) {
+        const loop = async () => {
+          for (;;) {
+            for (const step of f.pattern) {
+              if (!visible) { idle(); await new Promise((r) => (wake = r)); }
+              await play(step, step.loops || 1);
+              if (step.shoot) shoot(step.shoot);
+            }
+          }
+        };
+        new IntersectionObserver(([e]) => {
+          visible = e.isIntersecting;
+          if (visible && wake) { const w = wake; wake = null; w(); }
+        }, { threshold: 0.3 }).observe(card);
+        loop();
+      }
+    });
+  })();
 
   // Obstacle cards with a gameplay clip: play it on hover/focus
   el.querySelectorAll(".ob--clip").forEach((card) => {

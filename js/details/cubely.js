@@ -57,6 +57,8 @@ window.PROJECT_DETAILS = window.PROJECT_DETAILS || {};
       { label: "Get it on Google Play", url: "https://play.google.com/store/apps/details?id=com.likapa.cubely_blockpuzzle" }
     ],
     video: null,
+    // Sleeping cat lying on top of this part of the title (decoration in the page header)
+    nap: { on: "C" },
     // Gameplay videos (the UA test ad creatives) shown side by side at the top.
     // Drop the files into assets/cubely/ads/ with these names; missing files are
     // skipped automatically and the screenshots below are shown instead.
@@ -67,7 +69,6 @@ window.PROJECT_DETAILS = window.PROJECT_DETAILS || {};
       { src: A + "ads/ad-4.mp4", caption: "" }
     ],
     heroShots: SHOTS.slice(0, 4).map((id) => PLAY(id, 720)),
-    galleryLayout: "portrait",
 
     // ---------- 1. At a glance (the part every recruiter reads) ----------
     glance: {
@@ -201,8 +202,6 @@ foreach (ShapeDefinition def in _shapeDefinitions)
         "With 114 players the test is a direction, not a verdict — but it showed me exactly which numbers to work on next."
       ]
     },
-
-    gallery: SHOTS.map((id) => ({ src: PLAY(id, 1080), caption: "" })),
 
     learnings: [
       "Putting game rules in data instead of code let me add obstacles and levels late in development without breaking anything.",
