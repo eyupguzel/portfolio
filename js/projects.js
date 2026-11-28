@@ -31,28 +31,118 @@ window.PROJECTS = [
     preview: null,
     accent: "#3b5bdb",
     featured: true,
+    recommended: true,
     details: (window.PROJECT_DETAILS || {}).cubely
   },
   {
     slug: "passenger-flow",
-    title: "Passenger Flow",
+    title: "Passenger Flow: Sort Puzzle",
     summary: "In-development project built from day one around clean software design and memory-conscious code.",
     role: "Game Developer",
     year: 2026,
     team: "Solo",
     tags: ["Unity", "C#", "Architecture", "In Development"],
-    cover: null,
+    cover: "assets/passenger/banner.png",
     preview: null,
     accent: "#2a9d8f",
     featured: true,
+    recommended: true,
     details: {
-      play: true,   // cat on its back playing with yarn after the title (see titleHTML in project.js)
-      engine: "Unity",
+      play: true,   // cat on its back playing with yarn after the title (see titleHTML in project.js)      engine: "Unity",
       status: "In development",
       overview: [
         "While developing Cubely I read Agile Principles, Patterns, and Practices in C#, A Philosophy of Software Design and Pro .NET Memory Management. Some of those ideas would have required extensive refactoring to apply to the existing game.",
-        "Passenger Flow is where I apply those lessons from the very beginning — particularly in software design and memory management. TODO: describe the game itself."
+        "Passenger Flow is where I apply those lessons from the very beginning — particularly in software design and memory management."
       ],
+      aiUse: {
+        intro: [
+          "In all of my earlier projects I wrote the code by hand. I wanted to understand the root causes behind every system, so AI was only a teacher: I used it to explain concepts and to learn, never to produce the game itself.",
+          "Passenger Flow is different. Here I use AI directly to get high-quality output, and I approach it under three headings:"
+        ],
+        pillars: [
+          { title: "Speed", label: "Less time typing, more time deciding",
+            body: "Setup, tooling and repetitive code take minutes instead of days, so my time goes into design decisions and testing." },
+          { title: "Quality Output", label: "AI drafts, I review",
+            body: "Every piece is checked against the design and memory principles I learned in earlier projects before it goes into the game." },
+          { title: "Learning", label: "Still learning, just faster",
+            body: "When AI suggests a technique, I make sure I understand why it works and what it costs. The performance write-up below is the result." }
+        ]
+      },
+      mobile: {
+        intro: [
+          "Passenger Flow is a colour-sorting puzzle where the screen fills with a crowd of small animated passengers. The goal is 2,000+ of them moving at the same time, smoothly, on entry-level Android phones."
+        ],
+        shot: { src: "assets/passenger/solve.mp4", phone: true, caption: "A full level, solved from start to finish: every passenger is animated and finds its bus. Tap to pause." },
+        problem: "The usual way to make a character in Unity is to give each one its own object, its own skeleton and its own animation controller. The CPU then sends the GPU a separate \"draw this\" request for each character. With 2,000 passengers that is 2,000 requests and 2,000 skeletons to animate, many times every second. A budget phone cannot keep up with that.",
+        bars: {
+          caption: "Draw requests per frame · 2,000 passengers",
+          items: [
+            { label: "The usual way", value: 2000 },
+            { label: "Passenger Flow", value: 4, ours: true }
+          ],
+          note: "On a real phone, the whole scene (1,890 passengers, 8 buses and the road) took 48 draw requests in total."
+        },
+        ideasTitle: "Three ideas that make it fit",
+        ideas: [
+          {
+            title: "Draw the whole crowd in one go",
+            short: "One request for 500 passengers instead of 500 requests",
+            image: { src: "assets/passenger/crowd-wide.jpg", caption: "Every passenger here shares one model. Different colours still go out in the same request." },
+            body: [
+              "Every passenger uses the same 3D model. So instead of asking the GPU 500 separate times, the CPU sends one request with a list: \"draw this shape 500 times, here are their positions and colours.\"",
+              "Colour is just another number in that list, so passengers of every colour still fit into the same request."
+            ],
+            like: "A printer printing 500 copies from one job, instead of 500 separate print jobs.",
+            tech: "GPU Instancing: Graphics.RenderMeshInstanced in batches of 500, with colour and animation state as per-instance data through a MaterialPropertyBlock. Hand-written URP shader with an instancing variant and simple lighting (SH ambient + main light, no shadows). The real number of calls per batch depends on the phone's constant-buffer limit, because each passenger carries 128 bytes of matrix data."
+          },
+          {
+            title: "Passengers are a list, not objects",
+            short: "One manager updates everyone from a single table",
+            body: [
+              "The passengers are not objects in the scene at all. They live in one long table of numbers (where each one is, where it is going, how fast) and a single manager updates the whole table every frame.",
+              "There is no physics engine either. A simple grid tells each passenger which neighbours are close enough to bump into, so it only checks those few."
+            ],
+            like: "Updating one spreadsheet row by row, instead of asking 2,000 people to each fill in their own form.",
+            why: "The CPU does one tight loop over data that sits side by side in memory, instead of jumping between 2,000 scattered objects.",
+            tech: "Data-oriented design: a Passenger struct array with one Update loop, a spatial hash for crowd separation, and collider-free tapping through a ray–plane intersection. Different passenger types (VIP, in a hurry) are planned with the Strategy pattern through a behaviorId field, so the data stays in one array."
+          },
+          {
+            title: "Animation calculated on the GPU",
+            short: "Four numbers per passenger instead of a skeleton",
+            image: { src: "assets/passenger/crowd-closeup.jpg", caption: "Close up: passengers walking along the road and hopping off it into a bus, each one a step out of sync with its neighbours." },
+            body: [
+              "There are no skeletons and no recorded animation clips. Each passenger only sends the GPU four numbers: where it is in its step, and how much it is running, waiting or in the air. The GPU turns those numbers into walking, arm swings and hops with a little math.",
+              "Each passenger also starts its step at a slightly different moment, so the crowd never marches in lockstep."
+            ],
+            like: "Instead of sending the painter a full photo of every pose, you send a short note: \"walking, halfway through the step.\"",
+            why: "This is what makes the first idea possible. If every passenger had its own skeleton, they could not share one model and could not be drawn together.",
+            tech: "Procedural vertex-shader animation: a rigid four-part figure, 4 floats (16 bytes) per passenger instead of about 960 bytes of bone matrices. The phase is frac(i · 0.618034), a golden-ratio sequence that spreads the steps evenly. Vertex Animation Textures (VAT) are the next step if artist-made moves like falling or cheering are needed."
+          }
+        ],
+        measured: {
+          title: "Tested on a real budget phone",
+          intro: "I profiled the game over USB on a Redmi Note 9, an entry-level Android phone released in 2020. With the full crowd on screen, it runs at about 52 FPS."
+        },
+        costsTitle: "What it costs, on purpose",
+        costs: [
+          "Passengers don't appear in Unity's editor, so debugging needs my own tools.",
+          "Animation is tuned in code, not by an animator, and limbs have no elbows or knees.",
+          "Drawing everyone together saves the CPU, not the GPU: the GPU still processes every triangle of every passenger, so the passenger model has to stay low-poly."
+        ]
+      },
+      roadmap: {
+        intro: "Passenger Flow is in active development. The crowd and the core loop are working; now I'm building the tools and twists that turn it into a full game.",
+        tool: { title: "Level editor tool", body: "A custom Unity editor tool for designing and tuning levels visually, so new levels and twists can be built quickly without touching code." },
+        twistsTitle: "Twists that deepen the core loop",
+        twists: [
+          { title: "Metro exits", body: "Passengers stream out of a metro station onto the road in the middle of a level." },
+          { title: "Underpass buses", body: "Buses that surface from an underpass and change the plan you had." },
+          { title: "Frozen passengers", body: "Passengers who stay frozen in place until the right move frees them." },
+          { title: "Special coloured buses", body: "Buses with their own colour rules that change which taps are safe." }
+        ],
+        why: "Each twist is a new behaviour plugged into the existing passenger system rather than a rewrite. That is exactly what the data-first design above was built for.",
+        goal: "The goal: bring the game to a quality I can pitch to a publisher."
+      },
       learnings: null
     }
   },

@@ -49,7 +49,6 @@ window.PROJECT_DETAILS = window.PROJECT_DETAILS || {};
   };
 
   window.PROJECT_DETAILS.cubely = {
-    duration: "2 months (Aug – Oct 2026)",
     engine: "Unity 6 · URP",
     platforms: ["Android"],
     status: "Live on Google Play",
@@ -72,18 +71,34 @@ window.PROJECT_DETAILS = window.PROJECT_DETAILS || {};
 
     // ---------- 1. At a glance (the part every recruiter reads) ----------
     glance: {
-      pitch: "I designed, built and shipped a complete mobile puzzle game on my own in two months — then put it in front of real players through Voodoo's publishing test.",
+      pitch: "I designed, built and shipped a complete mobile puzzle game on my own — then put it in front of real players through Voodoo's publishing test.",
       points: [
         { value: "Solo", label: "Design, code, level design & polish" },
         { value: "100", label: "Levels, built with my own editor tool" },
-        { value: "2 months", label: "From first commit to Google Play" },
+        { value: "4", label: "Major iterations, each one deeper in architecture" },
         { value: "Voodoo", label: "Market-tested with real players" }
+      ]
+    },
+
+    // ---------- The journey: how the project grew beyond its plan ----------
+    journey: {
+      intro: [
+        "I started Cubely planning to finish it in two months. It took longer, and that turned out to be the most valuable part of the project. Better code alone was not enough to make a good game. I also had to become the game designer, the artist and the person thinking about the product. A game stands on four legs, like a chair, and on this one I had to be all four."
+      ],
+      legs: [
+        { title: "Engineering", body: "Architecture, gameplay systems and performance" },
+        { title: "Game design", body: "Rules, difficulty and a 100-level journey" },
+        { title: "Art", body: "Visual style, effects and the polish that makes it feel good" },
+        { title: "Product", body: "Researching the market and what keeps players coming back" }
+      ],
+      outro: [
+        "Along the way I rebuilt the game through four major iterations, and each one took my software architecture a level deeper. It was demanding, technically and mentally, and it taught me what it takes to carry a project past its original plan and still ship it."
       ]
     },
 
     overview: [
       "Cubely is a level-based block puzzle. Players drag shapes onto the board and clear full rows and columns. Every level has a goal — reach a score, or collect obstacles hidden on the board — and new obstacles are introduced one at a time over 100 levels.",
-      "I built it during Voodoo Academy, integrated Voodoo's analytics SDK, and ran a user acquisition test to see how real players responded."
+      "I joined Voodoo Academy in the final stretch of development. There I integrated Voodoo's analytics SDK and ran a user acquisition test to see how real players responded."
     ],
 
     // ---------- 2. Obstacles ----------
@@ -195,20 +210,8 @@ foreach (ShapeDefinition def in _shapeDefinitions)
         { value: "17%", label: "Day-1 retention", explain: "Players who came back the day after installing." },
         { value: "19 min", label: "Average playtime", explain: "Time each player spent in the game on average." },
         { value: "114", label: "Players in the test", explain: "Unique users who installed during the test." }
-      ],
-      takeaways: [
-        "Players who got into the game played a lot — almost 20 minutes on average. The core loop works.",
-        "Most players didn't come back the next day, and acquiring them was expensive. The first session and the ad creatives are where the game loses people.",
-        "With 114 players the test is a direction, not a verdict — but it showed me exactly which numbers to work on next."
       ]
     },
-
-    learnings: [
-      "Putting game rules in data instead of code let me add obstacles and levels late in development without breaking anything.",
-      "Building a tool for myself paid for itself many times over.",
-      "Small details — timing, sound, a light vibration — decide whether a puzzle feels satisfying.",
-      "Market tests turn opinions into numbers. Mine showed a strong core loop and told me exactly what to fix next."
-    ],
 
     stack: ["Unity 6", "C#", "URP", "Zenject (DI)", "DOTween", "UI Toolkit", "Unity Test Framework", "TinySauce", "GameAnalytics"]
   };

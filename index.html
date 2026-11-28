@@ -1,6 +1,7 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" translate="no">
 <head>
+  <meta name="google" content="notranslate">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Eyüp Sultan Güzel — Game Developer</title>
@@ -30,7 +31,7 @@
     <section class="hero container">
       <p class="eyebrow">Game Developer · Unity &amp; C#</p>
       <h1 class="hero__title">I make games, then rebuild them until they're built right.</h1>
-      <p class="hero__lead">Mobile-focused game developer from Istanbul. My block puzzle <strong>Cubely</strong> went through a Voodoo publishing test — now I'm applying what I learned to clean architecture and memory-conscious code.</p>
+      <p class="hero__lead">I build mobile games <strong>end to end</strong>: the systems, the game design and the polish in between. I care as much about how the code is built as how the game feels, from clean architecture to thousands of characters running smoothly on budget phones.</p>
       <div class="hero__actions">
         <a href="#projects" class="btn btn--primary">View Projects</a>
         <a href="resume.pdf" target="_blank" rel="noopener" class="btn btn--ghost">Download Resume</a>
@@ -47,11 +48,15 @@
     <section id="about" class="section container about">
       <h2 class="section__title">About</h2>
       <div class="about__body">
-        <p>I'm a developer who loves making and playing games. I switched my academic track in the last year of high school to chase this, studied Computer Programming at Atatürk University, and kept learning through books, articles and my own games.</p>
+        <p>I'm a developer who loves making and playing games. In my last year of high school I switched my academic track to chase that. I didn't get into the engineering program I'd hoped for, so I found my own way in through Computer Programming at Atatürk University, and kept learning through books, articles and my own games.</p>
+        <p>After two years of study I carried on independently, building games from home with real dedication through some hard personal stretches. Along the way I delayed my graduation by a year to take an internship at a game studio. I'm early in my career, but I know what I want to build and how hard I'm willing to work for it.</p>
         <p>I care about two things: how a game <em>feels</em> — animations, sound, the small details — and how it's <em>built</em>. Even when a system works, I go back to understand how it could be better.</p>
-        <ul class="tags tags--lg" aria-label="Skills">
-          <li>Unity</li><li>C#</li><li>OOP</li><li>SOLID</li><li>Design Patterns</li><li>CPU &amp; GPU Profiling</li><li>Memory Management</li><li>Algorithms &amp; Data Structures</li><li>Agile</li><li>Git</li>
-        </ul>
+        <dl class="skills">
+          <div><dt class="mono">Engine &amp; Language</dt><dd><ul class="tags tags--lg"><li>Unity</li><li>C#</li></ul></dd></div>
+          <div><dt class="mono">Architecture</dt><dd><ul class="tags tags--lg"><li>OOP</li><li>SOLID</li><li>Design Patterns</li><li>Algorithms &amp; Data Structures</li></ul></dd></div>
+          <div><dt class="mono">Performance</dt><dd><ul class="tags tags--lg"><li>CPU &amp; GPU Profiling</li><li>Memory Management</li></ul></dd></div>
+          <div><dt class="mono">Workflow</dt><dd><ul class="tags tags--lg"><li>Git</li><li>Agile</li></ul></dd></div>
+        </dl>
       </div>
     </section>
 
@@ -60,13 +65,15 @@
       <ol class="timeline">
         <li>
           <span class="timeline__date mono">07/2026 — Present</span>
+          <span class="timeline__logo" data-initials="V"><img src="assets/logos/voodoo.jpg" alt="Voodoo logo" onerror="this.remove()"></span>
           <div>
             <h3>Game Developer · <span>Voodoo Academy</span></h3>
-            <p>Developed Cubely, a Unity mobile puzzle game, and submitted it to Voodoo's publishing platform for a user acquisition test. Analysed acquisition cost and playtime data to find areas to improve.</p>
+            <p>Joined with Cubely, my Unity mobile puzzle game, in its final stretch of development, and submitted it to Voodoo's publishing platform for a user acquisition test. Analysed acquisition cost and playtime data to find areas to improve.</p>
           </div>
         </li>
         <li>
           <span class="timeline__date mono">07/2025 — 08/2025</span>
+          <span class="timeline__logo" data-initials="U"><img src="assets/logos/udo.jpg" alt="UDO logo" onerror="this.remove()"></span>
           <div>
             <h3>Game Developer Intern · <span>UDO</span></h3>
             <p>Attended sessions across disciplines, worked on assigned cases, and built a game with a team in the final week.</p>
@@ -74,15 +81,18 @@
         </li>
         <li>
           <span class="timeline__date mono">07/2024 — 11/2024</span>
+          <span class="timeline__logo" data-initials="GC"><img src="assets/logos/game-circle.jpg" alt="The Game Circle logo" onerror="this.remove()"></span>
           <div>
             <h3>Game Development Program · <span>The Game Circle</span></h3>
             <p>Built a mobile game while meeting weekly with a game designer to iterate on engagement. The game was published at the end of the program.</p>
           </div>
         </li>
-        <li>
+        <li class="timeline__edu">
           <span class="timeline__date mono">09/2022 — 08/2025</span>
+          <span class="timeline__logo" data-initials="AÜ"><img src="assets/logos/ataturk.jpg" alt="Atatürk University logo" onerror="this.remove()"></span>
           <div>
             <h3>Associate Degree, Computer Programming · <span>Atatürk University</span></h3>
+            <p>Deliberately extended by one year to gain internship experience alongside my studies.</p>
           </div>
         </li>
       </ol>

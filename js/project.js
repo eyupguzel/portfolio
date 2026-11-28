@@ -186,6 +186,91 @@
     ${m.takeaways ? `<h3 class="subhead">What it told me</h3><ul class="checklist">${m.takeaways.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
     ${m.next ? `<h3 class="subhead">What I'd do next</h3><ol class="learnings">${m.next.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>` : ""}`;
 
+  // The journey: paragraphs around a row of "legs" (the roles the project needed)
+  R.journey = (j) => `
+    ${j.intro.map((t) => `<p>${esc(t)}</p>`).join("")}
+    <div class="metrics legs">${j.legs.map((x) => `
+      <div class="metric"><strong>${esc(x.title)}</strong><span class="metric__explain">${esc(x.body)}</span></div>`).join("")}</div>
+    ${(j.outro || []).map((t) => `<p>${esc(t)}</p>`).join("")}`;
+
+  // What's next for an in-development project: a tool, a row of planned twists, and the goal
+  R.roadmap = (r) => `
+    <p>${esc(r.intro)}</p>
+    ${r.tool ? `<div class="roadmap__tool"><span class="label mono label--accent">In progress</span><strong>${esc(r.tool.title)}</strong><p>${esc(r.tool.body)}</p></div>` : ""}
+    <h3 class="subhead">${esc(r.twistsTitle)}</h3>
+    <div class="metrics roadmap__twists">${r.twists.map((x) => `
+      <div class="metric"><span class="label mono">Twist</span><strong>${esc(x.title)}</strong><span class="metric__explain">${esc(x.body)}</span></div>`).join("")}</div>
+    ${r.why ? `<p>${esc(r.why)}</p>` : ""}
+    ${r.goal ? `<p class="roadmap__goal">${esc(r.goal)}</p>` : ""}`;
+
+  // How AI was used: intro paragraphs + one card per pillar
+  R.aiUse = (a) => `
+    ${a.intro.map((t) => `<p>${esc(t)}</p>`).join("")}
+    <div class="metrics metrics--3">${a.pillars.map((x, n) => `
+      <div class="metric pillar">
+        <span class="mono pillar__num">${String(n + 1).padStart(2, "0")}</span>
+        <strong>${esc(x.title)}</strong>
+        <span class="metric__label">${esc(x.label)}</span>
+        <span class="metric__explain">${esc(x.body)}</span>
+      </div>`).join("")}</div>`;
+
+  // Plain-language performance story: the problem, a before/after bar, the ideas, the trade-offs
+  R.mobile = (m) => {
+    const max = Math.max(...m.bars.items.map((b) => b.value));
+    const text = `
+      ${m.intro.map((t) => `<p>${esc(t)}</p>`).join("")}
+      ${m.limits ? `<div class="limits">${m.limits.map((l) => `
+        <div class="limit"><span class="label mono label--accent">${esc(l.tag)}</span><strong>${esc(l.title)}</strong><p>${esc(l.body)}</p></div>`).join("")}</div>` : ""}
+      <p>${esc(m.problem)}</p>
+      <figure class="bars">
+        <figcaption class="mono">${esc(m.bars.caption)}</figcaption>
+        ${m.bars.items.map((b) => `
+          <div class="bar${b.ours ? " bar--ours" : ""}">
+            <span class="bar__label">${esc(b.label)}</span>
+            <span class="bar__track"><span class="bar__fill" style="width:${(b.value / max) * 100}%"></span></span>
+            <strong class="bar__value mono">${b.value.toLocaleString("en-US")}</strong>
+          </div>`).join("")}
+        <p class="small">${esc(m.bars.note)}</p>
+      </figure>`;
+    return `
+      ${m.shot ? `<div class="lead-shot"><div class="lead-shot__text">${text}</div>
+        <figure class="shot${m.shot.phone ? " shot--phone" : ""}">
+          ${m.shot.phone
+            ? `<div class="phone"${Site.isVideo(m.shot.src) ? "" : ` aria-hidden="true"`}><span class="phone__btn phone__btn--action" aria-hidden="true"></span><span class="phone__btn phone__btn--up" aria-hidden="true"></span><span class="phone__btn phone__btn--down" aria-hidden="true"></span><span class="phone__btn phone__btn--power" aria-hidden="true"></span>
+                <div class="phone__screen"${Site.isVideo(m.shot.src) ? ` role="button" tabindex="0" aria-pressed="false" aria-label="Pause gameplay video"` : ""}>${Site.isVideo(m.shot.src)
+                  ? `<video class="phone__video" src="${esc(m.shot.src)}" muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback></video>`
+                  : `<img src="${esc(m.shot.src)}" alt="" loading="lazy">`}<span class="phone__island"></span></div></div>`
+            : `<img src="${esc(m.shot.src)}" alt="${esc(m.shot.caption)}" loading="lazy">`}
+          <figcaption class="small">${esc(m.shot.caption)}</figcaption></figure></div>` : text}
+      <h3 class="subhead">${esc(m.ideasTitle)}</h3>
+      <div class="systems">${m.ideas.map((it, n) => `
+        <details class="system"${n === 0 ? " open" : ""}>
+          <summary>
+            <span class="system__num mono">${String(n + 1).padStart(2, "0")}</span>
+            <span class="system__title"><strong>${esc(it.title)}</strong><span>${esc(it.short)}</span></span>
+          </summary>
+          <div class="system__body">
+            ${it.body.map((t) => `<p>${esc(t)}</p>`).join("")}
+            ${it.image ? `<figure class="shot shot--inline"><img src="${esc(it.image.src)}" alt="${esc(it.image.caption)}" loading="lazy"><figcaption class="small">${esc(it.image.caption)}</figcaption></figure>` : ""}
+            ${it.like ? `<p class="system__like"><span class="label mono">Think of it like</span>${esc(it.like)}</p>` : ""}
+            ${it.why ? `<p class="system__why"><span class="label mono label--accent">Why it matters</span>${esc(it.why)}</p>` : ""}
+            ${it.tech ? `<details class="hood hood--inline"><summary><span class="mono">&lt;/&gt;</span> Technical detail</summary><p>${esc(it.tech)}</p></details>` : ""}
+          </div>
+        </details>`).join("")}</div>
+      ${m.measured ? `
+        <h3 class="subhead">${esc(m.measured.title)}</h3>
+        <p>${esc(m.measured.intro)}</p>
+        ${!m.measured.items ? "" : `<div class="metrics">${m.measured.items.map((x) => `
+          <div class="metric">
+            <strong>${esc(x.value)}</strong>
+            <span class="metric__label">${esc(x.label)}</span>
+            <span class="metric__explain">${esc(x.explain)}</span>
+          </div>`).join("")}</div>`}` : ""}
+      <h3 class="subhead">${esc(m.costsTitle)}</h3>
+      <ul class="checklist">${m.costs.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>
+      ${m.honest ? `<p class="small">${esc(m.honest)}</p>` : ""}`;
+  };
+
   R.milestones = (ms) => `
     <ol class="milestones">${ms.map((m) => `
       <li><span class="mono">${esc(m.date)}</span><p>${esc(m.title)}</p></li>`).join("")}</ol>`;
@@ -335,7 +420,11 @@
   // Order of sections on the page: [data key, menu title]
   const ORDER = [
     ["glance", "At a Glance"],
+    ["journey", "The Journey"],
+    ["aiUse", "How I Used AI"],
     ["overview", "Overview"],
+    ["mobile", "2,000+ Passengers on a Budget Phone"],
+    ["roadmap", "What's Next"],
     ["contributions", "My Contributions"],
     ["combat", "Combat"],
     ["enemies", "Enemies & AI"],
@@ -348,7 +437,7 @@
     ["highlights", "More Highlights"],
     ["systems", "How the Systems Work"],
     ["metrics", "Market Test"],
-    ["milestones", "Two Months, Step by Step"],
+    ["milestones", "Step by Step"],
     ["gallery", "Gallery"],
     ["challenges", "Problems I Solved"],
     ["learnings", "What I Learned"],
@@ -401,7 +490,7 @@
       "....ooooooooo"
     ];
     const PAW_DOWN = [".", ".", ".", ".", ".", ".", ".", ".", ".", ".", "..oo"];   // front paws on the floor
-    const PAW_UP = [".", ".", ".", ".", "o", ".o"];                                // one paw reaching out
+    const PAW_UP = [".", ".", ".", ".", ".", ".", ".", ".", ".o", "o"];             // one paw reaching out low, to the yarn
     return `<span class="cat-sit" aria-hidden="true"><svg viewBox="0 0 13 11" shape-rendering="crispEdges">
       ${pixels(BODY)}<g class="cat-sit__down">${pixels(PAW_DOWN)}</g><g class="cat-sit__up">${pixels(PAW_UP)}</g>
     </svg></span>`;
@@ -506,10 +595,9 @@
 
   el.innerHTML = `
     <section class="container project__head">
-      <a href="index.html#projects" class="back mono">← Projects</a>
-      <p class="eyebrow">${esc(p.role)} · ${esc(p.year)}</p>
-      <h1 class="project__title">${titleHTML(p.title, d)}</h1>
-      <p class="hero__lead">${esc(p.summary)}</p>
+      <a href="index.html#p-${encodeURIComponent(p.slug)}" class="back mono">← Projects</a>
+      <p class="eyebrow">${esc(p.role)} · ${esc(p.year)}${p.recommended ? Site.recBadge(" rec--inline") : ""}</p>
+      <h1 class="project__title">${titleHTML(p.title, d)}</h1>      <p class="hero__lead">${esc(p.summary)}</p>
       <ul class="tags tags--lg">${p.tags.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
       ${links ? `<div class="hero__actions project__links">${links}</div>` : ""}
     </section>
@@ -578,6 +666,29 @@
 
   // Looping clips in highlights / gallery play while visible
   Site.autoplayClips(el);
+
+  // Gameplay video inside the phone mockup: always muted, no controls, loops.
+  // Click (or Enter/Space) pauses with a light dim; it also pauses while scrolled out of view
+  // and resumes when it comes back, unless the viewer paused it.
+  el.querySelectorAll(".phone__video").forEach((v) => {
+    const screen = v.closest(".phone__screen");
+    let userPaused = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let visible = false;
+    v.muted = true;
+    const sync = () => {
+      if (visible && !userPaused) v.play().catch(() => {});
+      else v.pause();
+      screen.classList.toggle("is-paused", userPaused);
+      screen.setAttribute("aria-pressed", String(userPaused));
+      screen.setAttribute("aria-label", userPaused ? "Play gameplay video" : "Pause gameplay video");
+    };
+    const toggle = () => { userPaused = !userPaused; sync(); };
+    screen.addEventListener("click", toggle);
+    screen.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }, { threshold: 0.3 }).observe(screen);
+    } else { visible = true; sync(); }
+  });
 
   // Play a pixel strip once (or loop it) on an element styled with pxStyle; resolves when it ends
   const FARM_FPS = 10;

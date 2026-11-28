@@ -20,11 +20,16 @@
     return `<div class="placeholder" style="--accent:${esc(accent)}"><span>${esc(label)}</span></div>`;
   }
 
+  // "Recommended" pill: marks the projects a reviewer should open first
+  function recBadge(extra = "") {
+    return `<span class="rec${extra}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>Recommended</span>`;
+  }
+
   function cardHTML(p) {
     const video = p.preview ? `<video src="${esc(p.preview)}" muted loop playsinline preload="none"></video>` : "";
     return `
-      <a class="card" href="project.html?p=${encodeURIComponent(p.slug)}">
-        <div class="card__media">${mediaHTML(p.cover, p.accent, p.title, p.icon)}${video}</div>
+      <a class="card${p.recommended ? " card--rec" : ""}" id="p-${esc(p.slug)}" href="project.html?p=${encodeURIComponent(p.slug)}">
+        <div class="card__media">${mediaHTML(p.cover, p.accent, p.title, p.icon)}${video}${p.recommended ? recBadge() : ""}</div>
         <div class="card__body">
           <div class="card__meta mono">${esc(p.role)} · ${esc(p.year)}</div>
           <h3 class="card__title">${esc(p.title)}</h3>
@@ -164,5 +169,5 @@
     clips.forEach((v) => io.observe(v));
   }
 
-  window.Site = { esc, mediaHTML, renderCards, isVideo, autoplayClips };
+  window.Site = { esc, mediaHTML, renderCards, isVideo, autoplayClips, recBadge };
 })();
