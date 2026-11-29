@@ -87,35 +87,27 @@ window.PROJECTS = [
           {
             title: "Draw the whole crowd in one go",
             short: "One request for 500 passengers instead of 500 requests",
-            image: { src: "assets/passenger/crowd-wide.jpg", caption: "Every passenger here shares one model. Different colours still go out in the same request." },
+            image: { src: "assets/passenger/crowd-wide.jpg", caption: "Every passenger here shares one model, whatever its colour." },
             body: [
-              "Every passenger uses the same 3D model. So instead of asking the GPU 500 separate times, the CPU sends one request with a list: \"draw this shape 500 times, here are their positions and colours.\"",
-              "Colour is just another number in that list, so passengers of every colour still fit into the same request."
+              "Every passenger uses the same 3D model, so the phone draws them in batches of 500, like printing 500 copies from one print job instead of sending 500 separate jobs."
             ],
-            like: "A printer printing 500 copies from one job, instead of 500 separate print jobs.",
             tech: "GPU Instancing: Graphics.RenderMeshInstanced in batches of 500, with colour and animation state as per-instance data through a MaterialPropertyBlock. Hand-written URP shader with an instancing variant and simple lighting (SH ambient + main light, no shadows). The real number of calls per batch depends on the phone's constant-buffer limit, because each passenger carries 128 bytes of matrix data."
           },
           {
             title: "Passengers are a list, not objects",
             short: "One manager updates everyone from a single table",
             body: [
-              "The passengers are not objects in the scene at all. They live in one long table of numbers (where each one is, where it is going, how fast) and a single manager updates the whole table every frame.",
-              "There is no physics engine either. A simple grid tells each passenger which neighbours are close enough to bump into, so it only checks those few."
+              "Passengers aren't separate objects in the scene. They live in one table of numbers that a single manager updates every frame, and a simple grid takes the place of a physics engine for keeping them apart."
             ],
-            like: "Updating one spreadsheet row by row, instead of asking 2,000 people to each fill in their own form.",
-            why: "The CPU does one tight loop over data that sits side by side in memory, instead of jumping between 2,000 scattered objects.",
             tech: "Data-oriented design: a Passenger struct array with one Update loop, a spatial hash for crowd separation, and collider-free tapping through a ray–plane intersection. Different passenger types (VIP, in a hurry) are planned with the Strategy pattern through a behaviorId field, so the data stays in one array."
           },
           {
             title: "Animation calculated on the GPU",
             short: "Four numbers per passenger instead of a skeleton",
-            image: { src: "assets/passenger/crowd-closeup.jpg", caption: "Close up: passengers walking along the road and hopping off it into a bus, each one a step out of sync with its neighbours." },
+            image: { src: "assets/passenger/crowd-closeup.jpg", caption: "Close up: passengers walking and hopping, each a step out of sync with its neighbours." },
             body: [
-              "There are no skeletons and no recorded animation clips. Each passenger only sends the GPU four numbers: where it is in its step, and how much it is running, waiting or in the air. The GPU turns those numbers into walking, arm swings and hops with a little math.",
-              "Each passenger also starts its step at a slightly different moment, so the crowd never marches in lockstep."
+              "Instead of a skeleton, each passenger sends the graphics chip four numbers, and a little math turns them into walking, arm swings and hops. That is also what lets the whole crowd share one model and be drawn together."
             ],
-            like: "Instead of sending the painter a full photo of every pose, you send a short note: \"walking, halfway through the step.\"",
-            why: "This is what makes the first idea possible. If every passenger had its own skeleton, they could not share one model and could not be drawn together.",
             tech: "Procedural vertex-shader animation: a rigid four-part figure, 4 floats (16 bytes) per passenger instead of about 960 bytes of bone matrices. The phase is frac(i · 0.618034), a golden-ratio sequence that spreads the steps evenly. Vertex Animation Textures (VAT) are the next step if artist-made moves like falling or cheering are needed."
           }
         ],
