@@ -87,7 +87,7 @@
           <span class="ob__play mono"><span class="when-hover">▶ Hover to clear</span><span class="when-touch">Tap to clear</span></span></div>`;
       }
       // In-game render: fills the whole card top
-      if (it.shot) return `<div class="ob__media ob__media--shot"><img src="${esc(it.shot)}" alt="${esc(it.name)} in the game" loading="lazy"></div>`;
+      if (it.shot) return `<div class="ob__media ob__media--shot"><img src="${esc(it.shot)}" alt="${esc(it.name)}" loading="lazy"></div>`;
       const first = it.frames ? it.frames[0] : it.img;
       const top = `<img class="ob__top" src="${esc(first)}" alt="">`;
       // Optional gameplay clip (gif/mp4) that fades in over the sprite on hover

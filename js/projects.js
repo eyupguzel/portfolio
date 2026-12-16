@@ -123,8 +123,10 @@ window.PROJECTS = [
         ]
       },
       obstacles: {
-        intro: "Four obstacles arrive one at a time over the first 70 levels. Each one changes which bus you can tap, and when. The pictures are taken from the game itself.",
+        intro: "New obstacles arrive one at a time over the first 70 levels. Each one changes which bus you can tap, and when. Hidden Passengers is shown in the game; the others are rendered from their Blender models.",
         items: [
+          { name: "Tunnel", shot: "assets/passenger/obstacles/tunnel.jpg", unlock: 5,
+            desc: "The road no longer has to be a loop. Passengers who reach its end go into a tunnel and come back out at the start." },
           { name: "Hidden Passengers", shot: "assets/passenger/obstacles/hidden.jpg", unlock: 7,
             desc: "Some passengers are grey. Their colour shows only when the group in front of them leaves the bus, so you plan without the full picture." },
           { name: "Cover", shot: "assets/passenger/obstacles/cover.jpg", unlock: 20,
@@ -134,13 +136,13 @@ window.PROJECTS = [
           { name: "Terminal", shot: "assets/passenger/obstacles/terminal.jpg", unlock: 61,
             desc: "A metro station beside the road. Each tap sends its next group of passengers out, so timing matters: tap too early and the road fills up." }
         ],
-        outro: "Each obstacle is its own small module that plugs into the bus rules, so adding one did not mean rewriting the others. The level editor places all four without any code."
+        outro: "Each obstacle is its own small module that plugs into the bus rules, so adding one did not mean rewriting the others. The level editor places all of them without any code."
       },
       roadmap: {
-        intro: "Passenger Flow is in active development. The crowd, the core loop, four obstacles, a level editor and the first 70 levels are working. Next comes the road to level 100.",
+        intro: "Passenger Flow is in active development. The crowd, the core loop, five obstacles, a level editor and the first 70 levels are working. Next comes the road to level 100.",
         twistsTitle: "Still to come",
         twists: [
-          { title: "Obstacle combinations", body: "Levels 71–100 mix the four obstacles together and end with a celebration level." },
+          { title: "Obstacle combinations", body: "Levels 71–100 mix the obstacles together and end with a celebration level." },
           { title: "Passengers with their own behaviour", body: "VIP and in-a-hurry passengers that follow their own rules on the road." }
         ],
         why: "Each new idea is a behaviour plugged into the existing passenger system rather than a rewrite. That is exactly what the data-first design above was built for.",

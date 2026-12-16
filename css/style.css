@@ -565,10 +565,14 @@ video.clip { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 /* Obstacle cards with an in-game render */
 .obstacles--shots { grid-template-columns: repeat(2, 1fr); }
-.ob__media--shot { height: auto; aspect-ratio: 4 / 3; overflow: hidden !important; background: #2b2560; }
+.ob__media--shot { height: auto; aspect-ratio: 4 / 3; overflow: hidden !important; background: #2d2869; }
 .ob__media--shot img { width: 100%; height: 100%; object-fit: cover; filter: none; }
 .ob:hover .ob__media--shot img { transform: scale(1.04); }
-@media (max-width: 600px) { .obstacles--shots { grid-template-columns: 1fr; } }
+.obstacles--shots > .ob:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 8px); }
+@media (max-width: 600px) {
+  .obstacles--shots { grid-template-columns: 1fr; }
+  .obstacles--shots > .ob:last-child:nth-child(odd) { width: auto; justify-self: stretch; }
+}
 
 /* Break effects on obstacle cards */
 .ob__media { overflow: visible; }
