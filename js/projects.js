@@ -122,17 +122,28 @@ window.PROJECTS = [
           "Drawing everyone together saves the CPU, not the GPU: the GPU still processes every triangle of every passenger, so the passenger model has to stay low-poly."
         ]
       },
-      roadmap: {
-        intro: "Passenger Flow is in active development. The crowd and the core loop are working; now I'm building the tools and twists that turn it into a full game.",
-        tool: { title: "Level editor tool", body: "A custom Unity editor tool for designing and tuning levels visually, so new levels and twists can be built quickly without touching code." },
-        twistsTitle: "Twists that deepen the core loop",
-        twists: [
-          { title: "Metro exits", body: "Passengers stream out of a metro station onto the road in the middle of a level." },
-          { title: "Underpass buses", body: "Buses that surface from an underpass and change the plan you had." },
-          { title: "Frozen passengers", body: "Passengers who stay frozen in place until the right move frees them." },
-          { title: "Special coloured buses", body: "Buses with their own colour rules that change which taps are safe." }
+      obstacles: {
+        intro: "Four obstacles arrive one at a time over the first 70 levels. Each one changes which bus you can tap, and when. The pictures are taken from the game itself.",
+        items: [
+          { name: "Hidden Passengers", shot: "assets/passenger/obstacles/hidden.jpg", unlock: 7,
+            desc: "Some passengers are grey. Their colour shows only when the group in front of them leaves the bus, so you plan without the full picture." },
+          { name: "Cover", shot: "assets/passenger/obstacles/cover.jpg", unlock: 20,
+            desc: "A cloth locks the bus underneath it. It lifts once another bus is filled with the cover's colour." },
+          { name: "Box", shot: "assets/passenger/obstacles/box.jpg", unlock: 41,
+            desc: "A glass box locks a bus. Its number counts down with every bus you sort, and the box opens at zero." },
+          { name: "Terminal", shot: "assets/passenger/obstacles/terminal.jpg", unlock: 61,
+            desc: "A metro station beside the road. Each tap sends its next group of passengers out, so timing matters: tap too early and the road fills up." }
         ],
-        why: "Each twist is a new behaviour plugged into the existing passenger system rather than a rewrite. That is exactly what the data-first design above was built for.",
+        outro: "Each obstacle is its own small module that plugs into the bus rules, so adding one did not mean rewriting the others. The level editor places all four without any code."
+      },
+      roadmap: {
+        intro: "Passenger Flow is in active development. The crowd, the core loop, four obstacles, a level editor and the first 70 levels are working. Next comes the road to level 100.",
+        twistsTitle: "Still to come",
+        twists: [
+          { title: "Obstacle combinations", body: "Levels 71–100 mix the four obstacles together and end with a celebration level." },
+          { title: "Passengers with their own behaviour", body: "VIP and in-a-hurry passengers that follow their own rules on the road." }
+        ],
+        why: "Each new idea is a behaviour plugged into the existing passenger system rather than a rewrite. That is exactly what the data-first design above was built for.",
         goal: "The goal: bring the game to a quality I can pitch to a publisher."
       },
       learnings: null

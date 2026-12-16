@@ -86,6 +86,8 @@
           <div class="mini" style="--n:${b.length}">${cellsHTML}</div>
           <span class="ob__play mono"><span class="when-hover">▶ Hover to clear</span><span class="when-touch">Tap to clear</span></span></div>`;
       }
+      // In-game render: fills the whole card top
+      if (it.shot) return `<div class="ob__media ob__media--shot"><img src="${esc(it.shot)}" alt="${esc(it.name)} in the game" loading="lazy"></div>`;
       const first = it.frames ? it.frames[0] : it.img;
       const top = `<img class="ob__top" src="${esc(first)}" alt="">`;
       // Optional gameplay clip (gif/mp4) that fades in over the sprite on hover
@@ -128,7 +130,8 @@
       </div>` : "";
 
     return `${o.intro ? `<p>${esc(o.intro)}</p>` : ""}
-      <div class="obstacles">${cards}</div>${engine}${hood(o.code)}`;
+      <div class="obstacles${o.items.some((it) => it.shot) ? " obstacles--shots" : ""}">${cards}</div>
+      ${o.outro ? `<p>${esc(o.outro)}</p>` : ""}${engine}${hood(o.code)}`;
   };
 
   R.progression = (g) => `
@@ -424,6 +427,7 @@
     ["aiUse", "How I Used AI"],
     ["overview", "Overview"],
     ["mobile", "2,000+ Passengers on a Budget Phone"],
+    ["obstacles", "Obstacles"],
     ["roadmap", "What's Next"],
     ["contributions", "My Contributions"],
     ["combat", "Combat"],
@@ -431,7 +435,6 @@
     ["pathfinding", "A* Pathfinding"],
     ["crops", "Crop Growth"],
     ["trees", "Trees & Seasons"],
-    ["obstacles", "Obstacles"],
     ["progression", "100-Level Journey"],
     ["difficulty", "Adaptive Difficulty"],
     ["highlights", "More Highlights"],
