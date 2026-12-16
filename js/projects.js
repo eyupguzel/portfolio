@@ -123,7 +123,7 @@ window.PROJECTS = [
         ]
       },
       obstacles: {
-        intro: "New obstacles arrive one at a time over the first 70 levels. Each one changes which bus you can tap, and when. Hidden Passengers is shown in the game; the others are rendered from their Blender models.",
+        intro: "New obstacles arrive one at a time over the first 70 levels. Each one changes which bus you can tap, and when. The pictures are rendered from their Blender models.",
         items: [
           { name: "Tunnel", shot: "assets/passenger/obstacles/tunnel.jpg", unlock: 5,
             desc: "The road no longer has to be a loop. Passengers who reach its end go into a tunnel and come back out at the start." },
